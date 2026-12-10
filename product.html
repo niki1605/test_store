@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РукоТворье - Товары ручной работы. Сделанно в Новокубанске.</title>
+    <link rel="stylesheet" href="product.css">
+    <!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=104297207', 'ym');
+
+    ym(104297207, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/104297207" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <h1>РукоТворье</h1>
+                    <p>Товары ручной работы. Сделанно в Новокубанске.</p>
+                </a>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Поиск товаров...">
+                <button id="search-btn">Найти</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Навигация -->
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="index.html">Все товары</a></li>
+                <li><a href="#">Для ванной</a></li>
+                <li><a href="#">Для кухни</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs container">
+        <a href="index.html">Главная</a> &gt; 
+        <a href="#" id="category-link">Категория</a> &gt; 
+        <span id="product-name">Название товара</span>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="container">
+        <div class="product-detail">
+           <div class="product-gallery">
+    <div class="gallery-container">
+        <button class="gallery-nav prev" id="prev-image">&#10094;</button>
+        <div class="main-image">
+            <img id="product-image" src="" alt="Изображение товара">
+            <div class="zoom-icon" id="zoom-btn">🔍</div>
+        </div>
+        <button class="gallery-nav next" id="next-image">&#10095;</button>
+    </div>
+    <div class="thumbnails-container"></div>
+</div>
+            
+            <div class="product-info">
+                <h1 id="product-title">Название товара</h1>
+                <p class="product-price" id="product-price">0 руб.</p>
+                <p class="product-description" id="product-description">Описание товара</p>
+                
+                <button class="order-btn large" id="order-btn">Заказать</button>
+                
+                <div class="product-specs">
+                    <h2>Характеристики</h2>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                             <span class="spec-name">Материал:</span>
+                            <span class="spec-value" id="spec-material">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-name">Размеры:</span>
+                            <span class="spec-value" id="spec-dimensions">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-name">Цвет:</span>
+                            <span class="spec-value" id="spec-color">-</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-name">Вес:</span>
+                            <span class="spec-value" id="spec-weight">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-features">
+                    <h2>Особенности</h2>
+                    <ul id="features-list">
+                        <!-- Особенности будут добавлены через JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно заказа -->
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Заказать товар</h2>
+            <div id="modal-product-info"></div>
+            <div class="contact-info">
+                <p>Телефон мастера: <strong id="master-phone">+7 XXX XXX-XX-XX</strong></p>
+                <div class="messengers">
+                    <p>Доступные способы связи:</p>
+                    <div id="telegram-available" class="messenger-option">
+                        <span>Telegram</span>
+                    </div>
+                     <div id="max-available" class="messenger-option">
+        <span>MAX</span>
+    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для полноэкранного просмотра изображения -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content image-modal-content">
+            <span class="close-image">&times;</span>
+            <img id="fullscreen-image" src="" alt="Полноэкранное изображение товара">
+        </div>
+    </div>
+
+    <!-- Подвал сайта -->
+    <footer>
+        <div class="container">
+            <div class="footer-section">
+                <h3>Категории</h3>
+                <ul>
+                   <li><a href="#">Для ванной</a></li>
+                    <li><a href="#">Для кухни</a></li>
+                     <li><a href="#">Интерьер</a></li>
+                <li><a href="#">Аксессуары</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                 <h3>Контакты поддержки</h3>
+                <p>г. Новокубанск</p>
+                <p>Телефон: +7-918-695-40-61</p>
+                <p>Почта: zetxplayadm@mail.ru</p>
+                <p>Приглашаем к сотруднечеству (обратитесь в техподдержку)</p>
+            </div>
+            <div class="footer-section">
+                <h3>О нас</h3>
+                <p>Мы создаем уникальные handmade товары с душой и заботой о качестве.</p>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>2025 РукоТворье</p>
+        </div>
+    </footer>
+
+    <script type="module" src="product.js"></script>
+
+    <!-- Кнопка "Войти в режим продавца" -->
+<button id="seller-login-btn" class="seller-login-btn" title="Режим продавца">
+    👤 Войти в режим продавца
+</button>
+
+<!-- Модалка входа продавца -->
+<div id="seller-modal" class="modal">
+    <div class="modal-content seller-modal-content">
+        <span class="close-seller">&times;</span>
+        <h2>Вход для продавца</h2>
+        <div class="seller-form">
+            <label>
+                Логин
+                <input type="text" id="seller-login" placeholder="Логин" autocomplete="username">
+            </label>
+            <label>
+                Пароль
+                <input type="password" id="seller-password" placeholder="Пароль" autocomplete="current-password">
+            </label>
+            <p id="seller-error" class="seller-error"></p>
+            <button id="seller-submit" class="order-btn large">Войти</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
