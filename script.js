@@ -238,7 +238,6 @@ async function displayProducts(productsArray) {
 
     // Параллельно получаем статус наличия для всех товаров
     const stocks = await Promise.all(productsArray.map(p => getStock(p.id)));
-    const isSeller = getIsSeller();
 
     productsArray.forEach((product, i) => {
     const { inStock, ownerEmail } = stocks[i];
