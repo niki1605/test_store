@@ -176,6 +176,13 @@ let currentImageIndex = 0;
 
 // Загрузка информации о товаре при загрузке страницы
 document.addEventListener('DOMContentLoaded', async function() {
+
+  // 1. Получаем все ID товаров из нашего массива
+    const allProductIds = products.map(p => p.id);
+    
+    // 2. Автоматически создаем структуру в базе (если чего-то нет)
+    await initDatabase(allProductIds);
+
     const urlParams = new URLSearchParams(window.location.search);
     const productId = parseInt(urlParams.get('id'));
     const product = products.find(p => p.id === productId);

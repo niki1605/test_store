@@ -128,3 +128,25 @@ export function initSellerUI(onLoginChange) {
         if (e.key === "Escape") modal.style.display = "none";
     });
 }
+
+// ===== Автоматическое создание базы при первом запуске =====
+export async function initDatabase(productIds) {
+    // Проверяем только если мы не в режиме продавца, чтобы не спамить запросами
+    for (const id of productIds) {
+        try {
+            const ref = doc(db, "productStock", String(id));
+            const snap = await getDoc(ref);
+            
+            // Если документа нет — создаем базовый
+            if (!snap.exists()) {
+                await setDoc(ref, {
+                    inStock: true,
+                    ownerEmail: "" // Пустой email, чтобы заполнить вручную
+                });
+                console.log(`Автоматически создан товар в базе: ${id}`);
+            }
+        } catch (e) {
+            console.warn(`Не удалось создать товар ${id}:`, e);
+        }
+    }
+}

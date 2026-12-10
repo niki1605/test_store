@@ -1,4 +1,4 @@
-import { getStock, setStock, canEditProduct, initSellerUI } from "./seller.js";
+import { getStock, setStock, canEditProduct, initSellerUI, initDatabase } from "./seller.js";
 
 // Данные о товарах
 const products = [
@@ -172,8 +172,14 @@ const products = [
 
 // Загрузка товаров при загрузке страницы
 document.addEventListener('DOMContentLoaded',async function() {
-    await displayProducts(products);
+ // 1. Получаем все ID товаров из нашего массива
+    const allProductIds = products.map(p => p.id);
     
+    // 2. Автоматически создаем структуру в базе (если чего-то нет)
+    await initDatabase(allProductIds);
+
+    await displayProducts(products);
+
     // Настройка сортировки
     document.getElementById('sort').addEventListener('change', function() {
         sortProducts(this.value);
