@@ -1,4 +1,4 @@
-import { getStock, setStock, canEditProduct, initSellerUI } from "./seller.js";
+import { getStock, setStock, canEditProduct, initSellerUI, initDatabase } from "./seller.js";
 
 // Данные о товарах (должны совпадать с данными в script.js)
 const products = [
