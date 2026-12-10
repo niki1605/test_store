@@ -3,55 +3,78 @@ import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 let isSeller = false;
-let sellerEmail = null;
 
-// ===== Наличие товара (без изменений) =====
+// ===== Получить данные о наличии =====
 export async function getStock(productId) {
     try {
         const ref = doc(db, "productStock", String(productId));
         const snap = await getDoc(ref);
-        if (!snap.exists()) return { inStock: true };
-        return { inStock: snap.data().inStock !== false };
+        if (!snap.exists()) return { inStock: true, ownerEmail: null };
+        const d = snap.data();
+        return { inStock: d.inStock !== false, ownerEmail: d.ownerEmail || null };
     } catch (e) {
         console.warn("Ошибка чтения наличия:", e);
-        return { inStock: true };
+        return { inStock: true, ownerEmail: null };
     }
 }
 
+// ===== Может ли текущий пользователь редактировать товар? =====
+export function canEditProduct(ownerEmail) {
+    const user = auth.currentUser;
+    return !!(user && user.email && ownerEmail && user.email.toLowerCase() === ownerEmail.toLowerCase());
+}
+
+// ===== Установить наличие =====
 export async function setStock(productId, inStock) {
-    if (!auth.currentUser) throw new Error("Нет прав");
-    await setDoc(doc(db, "productStock", String(productId)), {
+    const user = auth.currentUser;
+    if (!user || !user.email) throw new Error("Нет прав");
+
+    const ref = doc(db, "productStock", String(productId));
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+        // Первичное создание — владелец текущий пользователь
+        await setDoc(ref, {
+            inStock: !!inStock,
+            ownerEmail: user.email,
+            updatedAt: new Date().toISOString()
+        });
+        return;
+    }
+
+    const ownerEmail = snap.data().ownerEmail;
+    if (!ownerEmail || ownerEmail.toLowerCase() !== user.email.toLowerCase()) {
+        throw new Error("Это не ваш товар");
+    }
+
+    await setDoc(ref, {
         inStock: !!inStock,
-        updatedBy: auth.currentUser.email,
         updatedAt: new Date().toISOString()
     }, { merge: true });
 }
 
 export function getIsSeller() { return isSeller; }
 
-// ===== UI Входа =====
+// ===== UI входа =====
 export function initSellerUI(onLoginChange) {
     const btn = document.getElementById("seller-login-btn");
     const modal = document.getElementById("seller-modal");
     const closeBtn = document.querySelector("#seller-modal .close-seller");
     const submit = document.getElementById("seller-submit");
-    const emailInput = document.getElementById("seller-login"); // Используем поле логина как email
+    const emailInput = document.getElementById("seller-login");
     const pwdInput = document.getElementById("seller-password");
     const errBox = document.getElementById("seller-error");
 
     if (!btn) return;
 
-    // Следим за состоянием входа Firebase
     onAuthStateChanged(auth, (user) => {
         if (user) {
             isSeller = true;
-            sellerEmail = user.email;
             btn.textContent = `👤 ${user.email} (выйти)`;
             btn.classList.add("active");
             if (onLoginChange) onLoginChange(true);
         } else {
             isSeller = false;
-            sellerEmail = null;
             btn.textContent = "👤 Войти в режим продавца";
             btn.classList.remove("active");
             if (onLoginChange) onLoginChange(false);
@@ -60,7 +83,6 @@ export function initSellerUI(onLoginChange) {
 
     btn.addEventListener("click", () => {
         if (isSeller) {
-            // Выход
             signOut(auth).catch(console.error);
         } else {
             modal.style.display = "block";
@@ -85,7 +107,6 @@ export function initSellerUI(onLoginChange) {
         }
         submit.disabled = true;
         submit.textContent = "Проверка...";
-        
         try {
             await signInWithEmailAndPassword(auth, email, pwd);
             modal.style.display = "none";

@@ -1,4 +1,4 @@
-import { getStock, setStock, getIsSeller, initSellerUI } from "./seller.js";
+import { getStock, setStock, canEditProduct, initSellerUI } from "./seller.js";
 
 // Данные о товарах
 const products = [
@@ -241,40 +241,41 @@ async function displayProducts(productsArray) {
     const isSeller = getIsSeller();
 
     productsArray.forEach((product, i) => {
-        const inStock = stocks[i].inStock;
-        const productCard = document.createElement('div');
-        productCard.className = 'product-card' + (inStock ? '' : ' out-of-stock');
+    const { inStock, ownerEmail } = stocks[i];
+    const canEdit = canEditProduct(ownerEmail);
 
-        const stockBadge = `<span class="stock-badge ${inStock ? 'in-stock' : 'out-of-stock'}">${inStock ? 'В наличии' : 'Нет в наличии'}</span>`;
+    const productCard = document.createElement('div');
+    productCard.className = 'product-card' + (inStock ? '' : ' out-of-stock');
 
-        // Если продавец — показываем чекбокс управления наличием
-        const sellerControl = isSeller ? `
-            <label class="stock-toggle">
-                <input type="checkbox" data-id="${product.id}" ${inStock ? 'checked' : ''}>
-                В наличии
-            </label>
-        ` : '';
+    const stockBadge = `<span class="stock-badge ${inStock ? 'in-stock' : 'out-of-stock'}">${inStock ? 'В наличии' : 'Нет в наличии'}</span>`;
 
-        productCard.innerHTML = `
-            <div class="product-image">
-                <img src="${product.image}" alt="${product.title}">
+    const sellerControl = canEdit ? `
+        <label class="stock-toggle">
+            <input type="checkbox" data-id="${product.id}" ${inStock ? 'checked' : ''}>
+            В наличии
+        </label>
+    ` : '';
+
+    productCard.innerHTML = `
+        <div class="product-image">
+            <img src="${product.image}" alt="${product.title}">
+        </div>
+        <div class="product-info">
+            <h3 class="product-title">${product.title}</h3>
+            ${stockBadge}
+            ${sellerControl}
+            <p class="product-description">${product.description}</p>
+            <p class="product-price">${product.price} руб.</p>
+            <div class="product-buttons">
+                <a href="product.html?id=${product.id}" class="details-btn">Подробнее</a>
+                <button class="order-btn" data-id="${product.id}" ${inStock ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>
+                    ${inStock ? 'Заказать' : 'Нет в наличии'}
+                </button>
             </div>
-            <div class="product-info">
-                <h3 class="product-title">${product.title}</h3>
-                ${stockBadge}
-                ${sellerControl}
-                <p class="product-description">${product.description}</p>
-                <p class="product-price">${product.price} руб.</p>
-                <div class="product-buttons">
-                    <a href="product.html?id=${product.id}" class="details-btn">Подробнее</a>
-                    <button class="order-btn" data-id="${product.id}" ${inStock ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>
-                        ${inStock ? 'Заказать' : 'Нет в наличии'}
-                    </button>
-                </div>
-            </div>
-        `;
-        productsGrid.appendChild(productCard);
-    });
+        </div>
+    `;
+    productsGrid.appendChild(productCard);
+});
 
     // Кнопки "Заказать"
     document.querySelectorAll('.order-btn[data-id]').forEach(button => {

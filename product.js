@@ -1,4 +1,4 @@
-import { getStock, setStock, getIsSeller, initSellerUI } from "./seller.js";
+import { getStock, setStock, canEditProduct, initSellerUI } from "./seller.js";
 
 // Данные о товарах (должны совпадать с данными в script.js)
 const products = [
@@ -205,22 +205,19 @@ document.addEventListener('DOMContentLoaded', async function() {
 
 // ===== Отображение статуса наличия на странице товара =====
 async function updateStockUI(product) {
-    const stock = await getStock(product.id);
-    const isSeller = getIsSeller();
+   const stock = await getStock(product.id);
+    const canEdit = canEditProduct(stock.ownerEmail);
 
-    // Убираем старые элементы, если были
     document.querySelectorAll('.stock-badge, .seller-stock-toggle').forEach(el => el.remove());
 
     const infoBlock = document.querySelector('.product-info');
     const orderBtn = document.getElementById('order-btn');
 
-    // Бейдж для всех
     const badge = document.createElement('span');
     badge.className = `stock-badge ${stock.inStock ? 'in-stock' : 'out-of-stock'}`;
     badge.textContent = stock.inStock ? 'В наличии' : 'Нет в наличии';
     infoBlock.insertBefore(badge, orderBtn);
 
-    // Кнопка заказа
     if (!stock.inStock) {
         orderBtn.disabled = true;
         orderBtn.textContent = 'Нет в наличии';
@@ -233,8 +230,7 @@ async function updateStockUI(product) {
         orderBtn.style.cursor = '';
     }
 
-    // Управление для продавца
-    if (isSeller) {
+    if (canEdit) {
         const toggle = document.createElement('label');
         toggle.className = 'seller-stock-toggle stock-toggle';
         toggle.style.marginTop = '10px';
