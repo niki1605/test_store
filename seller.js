@@ -4,50 +4,29 @@ import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https:/
 
 let isSeller = false;
 
-// ===== Получить данные о наличии =====
+// ===== Получить состояние наличия товара =====
 export async function getStock(productId) {
     try {
         const ref = doc(db, "productStock", String(productId));
         const snap = await getDoc(ref);
-        if (!snap.exists()) return { inStock: true, ownerEmail: null };
-        const d = snap.data();
-        return { inStock: d.inStock !== false, ownerEmail: d.ownerEmail || null };
+        if (!snap.exists()) return { inStock: true }; // по умолчанию в наличии
+        return { inStock: snap.data().inStock !== false };
     } catch (e) {
         console.warn("Ошибка чтения наличия:", e);
-        return { inStock: true, ownerEmail: null };
+        return { inStock: true };
     }
 }
 
-// ===== Может ли текущий пользователь редактировать товар? =====
+// ===== Проверка: совпадает ли email текущего пользователя с ownerEmail товара =====
 export function canEditProduct(ownerEmail) {
     const user = auth.currentUser;
     return !!(user && user.email && ownerEmail && user.email.toLowerCase() === ownerEmail.toLowerCase());
 }
 
-// ===== Установить наличие =====
+// ===== Установить состояние наличия =====
 export async function setStock(productId, inStock) {
-    const user = auth.currentUser;
-    if (!user || !user.email) throw new Error("Нет прав");
-
-    const ref = doc(db, "productStock", String(productId));
-    const snap = await getDoc(ref);
-
-    if (!snap.exists()) {
-        // Первичное создание — владелец текущий пользователь
-        await setDoc(ref, {
-            inStock: !!inStock,
-            ownerEmail: user.email,
-            updatedAt: new Date().toISOString()
-        });
-        return;
-    }
-
-    const ownerEmail = snap.data().ownerEmail;
-    if (!ownerEmail || ownerEmail.toLowerCase() !== user.email.toLowerCase()) {
-        throw new Error("Это не ваш товар");
-    }
-
-    await setDoc(ref, {
+    if (!auth.currentUser) throw new Error("Нет прав");
+    await setDoc(doc(db, "productStock", String(productId)), {
         inStock: !!inStock,
         updatedAt: new Date().toISOString()
     }, { merge: true });
@@ -119,34 +98,12 @@ export function initSellerUI(onLoginChange) {
         }
     };
 
-    submit.addEventListener("click", doLogin);
-    pwdInput.addEventListener("keypress", (e) => {
+    submit.addEventListener('click', doLogin);
+    pwdInput.addEventListener('keypress', (e) => {
         if (e.key === "Enter") doLogin();
     });
 
-    document.addEventListener("keydown", (e) => {
+    document.addEventListener('keydown', (e) => {
         if (e.key === "Escape") modal.style.display = "none";
     });
-}
-
-// ===== Автоматическое создание базы при первом запуске =====
-export async function initDatabase(productIds) {
-    // Проверяем только если мы не в режиме продавца, чтобы не спамить запросами
-    for (const id of productIds) {
-        try {
-            const ref = doc(db, "productStock", String(id));
-            const snap = await getDoc(ref);
-            
-            // Если документа нет — создаем базовый
-            if (!snap.exists()) {
-                await setDoc(ref, {
-                    inStock: true,
-                    ownerEmail: "" // Пустой email, чтобы заполнить вручную
-                });
-                console.log(`Автоматически создан товар в базе: ${id}`);
-            }
-        } catch (e) {
-            console.warn(`Не удалось создать товар ${id}:`, e);
-        }
-    }
 }

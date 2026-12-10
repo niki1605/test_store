@@ -1,4 +1,4 @@
-import { getStock, setStock, canEditProduct, initSellerUI, initDatabase } from "./seller.js";
+import { getStock, setStock, canEditProduct, initSellerUI } from "./seller.js";
 
 // Данные о товарах (должны совпадать с данными в script.js)
 const products = [
@@ -133,6 +133,7 @@ const products = [
         //whatsapp: true,
         telegram: true,
         max: true,
+        ownerEmail: "nikitasemenihin1a@yandex.ru",
         details: {
            material: "Искуственный ротанг",
             dimensions: "27×37×37 см",
@@ -160,6 +161,7 @@ const products = [
         //whatsapp: true,
         telegram: true,
         max: true,
+        ownerEmail: "nikitasemenihin1a@mail.ru",
         details: {
            material: "Ткань",
             dimensions: "небольшие",
@@ -177,11 +179,6 @@ let currentImageIndex = 0;
 // Загрузка информации о товаре при загрузке страницы
 document.addEventListener('DOMContentLoaded', async function() {
 
-  // 1. Получаем все ID товаров из нашего массива
-    const allProductIds = products.map(p => p.id);
-    
-    // 2. Автоматически создаем структуру в базе (если чего-то нет)
-    await initDatabase(allProductIds);
 
     const urlParams = new URLSearchParams(window.location.search);
     const productId = parseInt(urlParams.get('id'));
@@ -212,8 +209,9 @@ document.addEventListener('DOMContentLoaded', async function() {
 
 // ===== Отображение статуса наличия на странице товара =====
 async function updateStockUI(product) {
-   const stock = await getStock(product.id);
-    const canEdit = canEditProduct(stock.ownerEmail);
+    const stock = await getStock(product.id);
+    // Берем email прямо из товара
+    const canEdit = canEditProduct(product.ownerEmail);
 
     document.querySelectorAll('.stock-badge, .seller-stock-toggle').forEach(el => el.remove());
 
