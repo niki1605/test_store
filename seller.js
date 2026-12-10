@@ -1,38 +1,16 @@
-import { db } from "./firebase-config.js";
+import { db, auth } from "./firebase-config.js";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-// ===== Состояние =====
 let isSeller = false;
-let sellerLogin = null;
+let sellerEmail = null;
 
-// ===== Хэш пароля (тот же алгоритм, что и при создании) =====
-async function hashPassword(pwd) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-// ===== Проверка, что это продавец =====
-async function verifySeller(login, password) {
-    try {
-        const ref = doc(db, "sellers", login);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) return false;
-        const data = snap.data();
-        const hashed = await hashPassword(password);
-        // Поддерживаем и хэш, и открытый пароль (для совместимости)
-        return data.password === hashed || data.password === password;
-    } catch (e) {
-        console.error("Ошибка проверки продавца:", e);
-        return false;
-    }
-}
-
-// ===== Получить состояние наличия товара =====
+// ===== Наличие товара (без изменений) =====
 export async function getStock(productId) {
     try {
         const ref = doc(db, "productStock", String(productId));
         const snap = await getDoc(ref);
-        if (!snap.exists()) return { inStock: true }; // по умолчанию в наличии
+        if (!snap.exists()) return { inStock: true };
         return { inStock: snap.data().inStock !== false };
     } catch (e) {
         console.warn("Ошибка чтения наличия:", e);
@@ -40,60 +18,56 @@ export async function getStock(productId) {
     }
 }
 
-// ===== Установить состояние наличия =====
 export async function setStock(productId, inStock) {
-    if (!isSeller) throw new Error("Нет прав");
+    if (!auth.currentUser) throw new Error("Нет прав");
     await setDoc(doc(db, "productStock", String(productId)), {
         inStock: !!inStock,
-        updatedBy: sellerLogin,
+        updatedBy: auth.currentUser.email,
         updatedAt: new Date().toISOString()
     }, { merge: true });
 }
 
-// ===== Публичный API =====
 export function getIsSeller() { return isSeller; }
-export function getSellerLogin() { return sellerLogin; }
 
-// ===== Инициализация UI входа =====
+// ===== UI Входа =====
 export function initSellerUI(onLoginChange) {
     const btn = document.getElementById("seller-login-btn");
     const modal = document.getElementById("seller-modal");
     const closeBtn = document.querySelector("#seller-modal .close-seller");
     const submit = document.getElementById("seller-submit");
-    const loginInput = document.getElementById("seller-login");
+    const emailInput = document.getElementById("seller-login"); // Используем поле логина как email
     const pwdInput = document.getElementById("seller-password");
     const errBox = document.getElementById("seller-error");
 
     if (!btn) return;
 
-    // Проверка сохранённой сессии
-    const saved = localStorage.getItem("seller_session");
-    if (saved) {
-        try {
-            const s = JSON.parse(saved);
+    // Следим за состоянием входа Firebase
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
             isSeller = true;
-            sellerLogin = s.login;
-            btn.textContent = `👤 Продавец: ${s.login} (выйти)`;
+            sellerEmail = user.email;
+            btn.textContent = `👤 ${user.email} (выйти)`;
             btn.classList.add("active");
             if (onLoginChange) onLoginChange(true);
-        } catch {}
-    }
+        } else {
+            isSeller = false;
+            sellerEmail = null;
+            btn.textContent = "👤 Войти в режим продавца";
+            btn.classList.remove("active");
+            if (onLoginChange) onLoginChange(false);
+        }
+    });
 
     btn.addEventListener("click", () => {
         if (isSeller) {
             // Выход
-            localStorage.removeItem("seller_session");
-            isSeller = false;
-            sellerLogin = null;
-            btn.textContent = "👤 Войти в режим продавца";
-            btn.classList.remove("active");
-            if (onLoginChange) onLoginChange(false);
+            signOut(auth).catch(console.error);
         } else {
             modal.style.display = "block";
             errBox.textContent = "";
-            loginInput.value = "";
+            emailInput.value = "";
             pwdInput.value = "";
-            loginInput.focus();
+            emailInput.focus();
         }
     });
 
@@ -103,28 +77,24 @@ export function initSellerUI(onLoginChange) {
     });
 
     const doLogin = async () => {
-        const login = loginInput.value.trim();
+        const email = emailInput.value.trim();
         const pwd = pwdInput.value;
-        if (!login || !pwd) {
-            errBox.textContent = "Введите логин и пароль";
+        if (!email || !pwd) {
+            errBox.textContent = "Введите email и пароль";
             return;
         }
         submit.disabled = true;
         submit.textContent = "Проверка...";
-        const ok = await verifySeller(login, pwd);
-        submit.disabled = false;
-        submit.textContent = "Войти";
-
-        if (ok) {
-            isSeller = true;
-            sellerLogin = login;
-            localStorage.setItem("seller_session", JSON.stringify({ login }));
+        
+        try {
+            await signInWithEmailAndPassword(auth, email, pwd);
             modal.style.display = "none";
-            btn.textContent = `👤 Продавец: ${login} (выйти)`;
-            btn.classList.add("active");
-            if (onLoginChange) onLoginChange(true);
-        } else {
-            errBox.textContent = "Неверный логин или пароль";
+        } catch (error) {
+            console.error(error);
+            errBox.textContent = "Неверный email или пароль";
+        } finally {
+            submit.disabled = false;
+            submit.textContent = "Войти";
         }
     };
 
@@ -133,7 +103,6 @@ export function initSellerUI(onLoginChange) {
         if (e.key === "Enter") doLogin();
     });
 
-    // ESC закрывает
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") modal.style.display = "none";
     });
