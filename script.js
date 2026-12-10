@@ -276,7 +276,7 @@ async function displayProducts(productsArray) {
     productsGrid.appendChild(productCard);
 });
 
-    // Кнопки "Заказать"
+      // Кнопки "Заказать"
     document.querySelectorAll('.order-btn[data-id]').forEach(button => {
         button.addEventListener('click', function() {
             if (this.disabled) return;
@@ -284,13 +284,13 @@ async function displayProducts(productsArray) {
         });
     });
 
-    // Чекбоксы наличия (только продавец)
+    // Чекбоксы — только у владельца
     document.querySelectorAll('.stock-toggle input').forEach(cb => {
         cb.addEventListener('change', async function() {
             const id = parseInt(this.getAttribute('data-id'));
             try {
                 await setStock(id, this.checked);
-                await displayProducts(products); // перерисовать
+                await displayProducts(products);
             } catch (e) {
                 alert('Ошибка сохранения: ' + e.message);
                 this.checked = !this.checked;
