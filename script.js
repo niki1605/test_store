@@ -173,33 +173,50 @@ const products = [
 ];
 
 // Загрузка товаров при загрузке страницы
-document.addEventListener('DOMContentLoaded',async function() {
+document.addEventListener('DOMContentLoaded', async function() {
     await displayProducts(products);
 
-    // Настройка сортировки
+    // Сортировка
     document.getElementById('sort').addEventListener('change', function() {
         sortProducts(this.value);
     });
     
-    // Настройка поиска
+    // Поиск
     document.getElementById('search-btn').addEventListener('click', searchProducts);
     document.getElementById('search-input').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
             searchProducts();
         }
     });
+
+    // Модальное окно заказа
+    const modal = document.getElementById('order-modal');
+    const closeBtn = document.querySelector('.close');
     
-     // --- ЛОГИКА МОБИЛЬНОГО МЕНЮ ---
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+    }
+    
+    window.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+    
+    // --- ЛОГИКА МОБИЛЬНОГО МЕНЮ И ФИЛЬТРАЦИИ ---
     const mobileBtn = document.getElementById('mobile-categories-btn');
     const categoriesList = document.getElementById('categories-list');
 
+    // Открытие/закрытие мобильного меню по кнопке
     if (mobileBtn && categoriesList) {
         mobileBtn.addEventListener('click', () => {
             categoriesList.classList.toggle('show');
         });
     }
 
-    // Настройка фильтрации по категориям
+    // Фильтрация по категориям (выполняется ОДИН раз)
     document.querySelectorAll('nav ul li a').forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
@@ -209,55 +226,95 @@ document.addEventListener('DOMContentLoaded',async function() {
                 categoriesList.classList.remove('show');
             }
 
+            // Переключаем активный класс
             document.querySelectorAll('nav ul li a').forEach(item => {
                 item.classList.remove('active');
             });
-            
             this.classList.add('active');
             
-            const category = this.textContent;
+            const category = this.textContent.trim();
             filterProductsByCategory(category);
         });
     });
 
-    // Настройка модального окна
-    const modal = document.getElementById('order-modal');
-    const closeBtn = document.querySelector('.close');
-    
-    closeBtn.addEventListener('click', function() {
-        modal.style.display = 'none';
-    });
-    
-    window.addEventListener('click', function(e) {
-        if (e.target === modal) {
-            modal.style.display = 'none';
-        }
-    });
-    
-    // Настройка фильтрации по категориям
-    document.querySelectorAll('nav ul li a').forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Удаляем активный класс у всех ссылок
-            document.querySelectorAll('nav ul li a').forEach(item => {
-                item.classList.remove('active');
-            });
-            
-            // Добавляем активный класс к текущей ссылке
-            this.classList.add('active');
-            
-            const category = this.textContent;
-            filterProductsByCategory(category);
-        });
-    });
-
- // Инициализация продавца — после логина перерисовать карточки
+    // Инициализация продавца — после логина перерисовать карточки
     initSellerUI(async (loggedIn) => {
         await displayProducts(products);
     });
-
 });
+
+// Функция отображения товаров
+async function displayProducts(productsArray) {
+    const productsGrid = document.getElementById('products-grid');
+    productsGrid.innerHTML = '';
+
+    if (productsArray.length === 0) {
+        productsGrid.innerHTML = '<p class="no-products">Товары не найдены</p>';
+        return;
+    }
+
+    const stocks = await Promise.all(productsArray.map(p => getStock(p.id)));
+
+    productsArray.forEach((product, i) => {
+        const { inStock } = stocks[i];
+        const canEdit = canEditProduct(product.ownerEmail); 
+
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card' + (inStock ? '' : ' out-of-stock');
+
+        const stockBadge = `<span class="stock-badge ${inStock ? 'in-stock' : 'out-of-stock'}">${inStock ? 'В наличии' : 'Нет в наличии'}</span>`;
+
+        const sellerControl = canEdit ? `
+            <label class="stock-toggle">
+                <input type="checkbox" data-id="${product.id}" ${inStock ? 'checked' : ''}>
+                В наличии
+            </label>
+        ` : '';
+
+        productCard.innerHTML = `
+            <div class="product-image">
+                <img src="${product.image}" alt="${product.title}">
+            </div>
+            <div class="product-info">
+                <h3 class="product-title">${product.title}</h3>
+                ${stockBadge}
+                ${sellerControl}
+                <p class="product-description">${product.description}</p>
+                <p class="product-price">${product.price} руб.</p>
+                <div class="product-buttons">
+                    <a href="product.html?id=${product.id}" class="details-btn">Подробнее</a>
+                    <button class="order-btn" data-id="${product.id}" ${inStock ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>
+                        ${inStock ? 'Заказать' : 'Нет в наличии'}
+                    </button>
+                </div>
+            </div>
+        `;
+        productsGrid.appendChild(productCard);
+    });
+
+    // Кнопки "Заказать"
+    document.querySelectorAll('.order-btn[data-id]').forEach(button => {
+        button.addEventListener('click', function() {
+            if (this.disabled) return;
+            openOrderModal(parseInt(this.getAttribute('data-id')));
+        });
+    });
+
+    // Чекбоксы наличия (только для владельца)
+    document.querySelectorAll('.stock-toggle input').forEach(cb => {
+        cb.addEventListener('change', async function() {
+            const id = parseInt(this.getAttribute('data-id'));
+            try {
+                await setStock(id, this.checked);
+                // Перерисовываем только статус, чтобы не дергать всю сетку
+                await displayProducts(products); 
+            } catch (e) {
+                alert('Ошибка сохранения: ' + e.message);
+                this.checked = !this.checked;
+            }
+        });
+    });
+}
 
 // Функция отображения товаров
 async function displayProducts(productsArray) {
