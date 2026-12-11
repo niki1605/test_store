@@ -706,3 +706,31 @@ footer .container {
     height: 18px;
     cursor: pointer;
 }
+
+@media (max-width: 768px) {
+    /* Уменьшаем отступы для карточки товара */
+    .product-detail {
+        gap: 20px;
+        margin: 15px 0;
+    }
+    
+    /* Текст подстраивается под ширину экрана */
+    .product-info h1 {
+        font-size: 1.5rem;
+    }
+    
+    .product-price {
+        font-size: 1.4rem;
+    }
+
+    /* Кнопка заказа на всю ширину */
+    .order-btn.large {
+        width: 100%;
+    }
+
+    /* Хлебные крошки в одну строку с переносом */
+    .breadcrumbs {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+}

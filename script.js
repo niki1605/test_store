@@ -189,6 +189,37 @@ document.addEventListener('DOMContentLoaded',async function() {
         }
     });
     
+     // --- ЛОГИКА МОБИЛЬНОГО МЕНЮ ---
+    const mobileBtn = document.getElementById('mobile-categories-btn');
+    const categoriesList = document.getElementById('categories-list');
+
+    if (mobileBtn && categoriesList) {
+        mobileBtn.addEventListener('click', () => {
+            categoriesList.classList.toggle('show');
+        });
+    }
+
+    // Настройка фильтрации по категориям
+    document.querySelectorAll('nav ul li a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Закрываем меню на мобильном после выбора
+            if (categoriesList) {
+                categoriesList.classList.remove('show');
+            }
+
+            document.querySelectorAll('nav ul li a').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            this.classList.add('active');
+            
+            const category = this.textContent;
+            filterProductsByCategory(category);
+        });
+    });
+
     // Настройка модального окна
     const modal = document.getElementById('order-modal');
     const closeBtn = document.querySelector('.close');

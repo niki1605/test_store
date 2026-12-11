@@ -199,5 +199,41 @@
         </div>
     </div>
 </div>
+
+<!-- Модалка профиля продавца -->
+<div id="seller-profile-modal" class="modal">
+    <div class="modal-content seller-modal-content">
+        <span class="close-profile">&times;</span>
+        <h2>Личный кабинет</h2>
+        <p style="margin-bottom: 20px; color: #555;">
+            Вы вошли как:<br><strong id="profile-email" style="color: #6a11cb;"></strong>
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-change-pwd" class="order-btn large" style="background: #4CAF50; margin-bottom: 0;">Изменить пароль</button>
+            <button id="btn-logout" class="order-btn large" style="background: #ff6b6b; margin-bottom: 0;">Выйти из аккаунта</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка смены пароля -->
+<div id="change-pwd-modal" class="modal">
+    <div class="modal-content seller-modal-content">
+        <span class="close-change-pwd">&times;</span>
+        <h2>Смена пароля</h2>
+        <div class="seller-form">
+            <label>
+                Текущий пароль
+                <input type="password" id="old-password" placeholder="Введите текущий пароль">
+            </label>
+            <label>
+                Новый пароль
+                <input type="password" id="new-password" placeholder="Не менее 6 символов">
+            </label>
+            <p id="pwd-error" class="seller-error"></p>
+            <button id="submit-change-pwd" class="order-btn large">Сохранить</button>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

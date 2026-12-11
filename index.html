@@ -35,26 +35,31 @@
         </div>
     </header>
 
-    <!-- Навигация -->
-    <nav>
-        <div class="container">
-            <ul>
-                <li><a href="#" class="active">Все товары</a></li>
-                <li><a href="#">Для ванной</a></li>
-                <li><a href="#">Для кухни</a></li>
-                <li><a href="#">Интерьер</a></li>
-                <li><a href="#">Аксессуары</a></li>
-            </ul>
-            <div class="sort">
-                <label for="sort">Сортировка:</label>
-                <select id="sort">
-                    <option value="default">По умолчанию</option>
-                    <option value="price-asc">Цена по возрастанию</option>
-                    <option value="price-desc">Цена по убыванию</option>
-                </select>
-            </div>
+  <nav>
+    <div class="container">
+        <!-- Мобильная кнопка -->
+        <button id="mobile-categories-btn" class="mobile-categories-btn">
+            ☰ Категории
+        </button>
+
+        <!-- Сам список -->
+        <ul id="categories-list">
+            <li><a href="#" class="active">Все товары</a></li>
+            <li><a href="#">Для кухни</a></li>
+            <li><a href="#">Интерьер</a></li>
+            <li><a href="#">Аксессуары</a></li>
+        </ul>
+
+        <div class="sort">
+            <label for="sort">Сортировка:</label>
+            <select id="sort">
+                <option value="default">По умолчанию</option>
+                <option value="price-asc">Цена по возрастанию</option>
+                <option value="price-desc">Цена по убыванию</option>
+            </select>
         </div>
-    </nav>
+    </div>
+</nav>
 
     <!-- Основной контент -->
     <main class="container">
@@ -146,5 +151,41 @@
         </div>
     </div>
 </div>
+
+<!-- Модалка профиля продавца -->
+<div id="seller-profile-modal" class="modal">
+    <div class="modal-content seller-modal-content">
+        <span class="close-profile">&times;</span>
+        <h2>Личный кабинет</h2>
+        <p style="margin-bottom: 20px; color: #555;">
+            Вы вошли как:<br><strong id="profile-email" style="color: #6a11cb;"></strong>
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-change-pwd" class="order-btn large" style="background: #4CAF50; margin-bottom: 0;">Изменить пароль</button>
+            <button id="btn-logout" class="order-btn large" style="background: #ff6b6b; margin-bottom: 0;">Выйти из аккаунта</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка смены пароля -->
+<div id="change-pwd-modal" class="modal">
+    <div class="modal-content seller-modal-content">
+        <span class="close-change-pwd">&times;</span>
+        <h2>Смена пароля</h2>
+        <div class="seller-form">
+            <label>
+                Текущий пароль
+                <input type="password" id="old-password" placeholder="Введите текущий пароль">
+            </label>
+            <label>
+                Новый пароль
+                <input type="password" id="new-password" placeholder="Не менее 6 символов">
+            </label>
+            <p id="pwd-error" class="seller-error"></p>
+            <button id="submit-change-pwd" class="order-btn large">Сохранить</button>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
